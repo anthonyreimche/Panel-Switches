@@ -1,0 +1,129 @@
+// A stand-in Safelight API for unit tests, over real React and zustand. It has
+// only what this extension uses: reading any other member throws, naming it.
+// Its switchPanelsOff follows core's contract for two panels: Basic owns
+// exposure and contrast (defaults 0), Glow owns the bag keys under "glow.".
+
+import * as React from "react";
+import { create, type StoreApi, type UseBoundStore } from "zustand";
+import type {
+  ButtonProps,
+  DevelopParams,
+  PanelEdit,
+  PanelHeaderAccessoryContribution,
+  PanelsSwitchedOff,
+  SafelightAPI,
+} from "../../src/safelight";
+
+export interface Step {
+  label: string;
+  edit: PanelEdit;
+}
+
+interface FakeDevelop {
+  params: DevelopParams;
+  paramBag: Record<string, unknown>;
+  restoreEdit: (edit: PanelEdit, label: string) => Promise<void>;
+}
+
+export interface Rig {
+  api: SafelightAPI;
+  accessory: PanelHeaderAccessoryContribution | null;
+  develop: UseBoundStore<StoreApi<FakeDevelop>>;
+  steps: Step[];
+  /** Hold restoreEdit until the next `release()`. */
+  holdCommits(): void;
+  release(): void;
+}
+
+const OWNED_PARAMS: Record<string, readonly ("exposure" | "contrast")[]> = { "core.basic": ["exposure", "contrast"] };
+const OWNED_BAG: Record<string, string> = { "glow.panel": "glow." };
+
+function switchPanelsOff(edit: PanelEdit, panelIds: readonly string[]): PanelsSwitchedOff {
+  const taken: PanelsSwitchedOff["taken"] = { params: {}, paramBag: {} };
+  const params = { ...edit.params };
+  const paramBag = { ...edit.paramBag };
+  for (const id of panelIds) {
+    for (const key of OWNED_PARAMS[id] ?? []) {
+      if (edit.params[key] === 0) continue;
+      taken.params[key] = edit.params[key];
+      params[key] = 0;
+    }
+    const prefix = OWNED_BAG[id];
+    for (const [key, value] of Object.entries(edit.paramBag)) {
+      if (!prefix || !key.startsWith(prefix)) continue;
+      taken.paramBag[key] = value;
+      delete paramBag[key];
+    }
+  }
+  const changed = Object.keys(taken.params).length + Object.keys(taken.paramBag).length > 0;
+  return { edit: changed ? { params, paramBag } : edit, taken };
+}
+
+function KitButton({ variant, size, active, full, ...rest }: ButtonProps) {
+  return (
+    <button
+      data-kit="Button"
+      data-variant={variant}
+      data-size={size}
+      data-active={active ? "" : undefined}
+      data-full={full ? "" : undefined}
+      {...rest}
+    />
+  );
+}
+
+export function makeRig(params: Partial<DevelopParams> = {}, paramBag: Record<string, unknown> = {}): Rig {
+  let held: (() => void) | null = null;
+  let holding = false;
+  const steps: Step[] = [];
+  const develop = create<FakeDevelop>((set) => ({
+    params: { exposure: 0, contrast: 0, ...params } as DevelopParams,
+    paramBag,
+    restoreEdit: async (edit, label) => {
+      if (holding) await new Promise<void>((resolve) => (held = resolve));
+      steps.push({ label, edit });
+      set({ params: edit.params, paramBag: edit.paramBag });
+    },
+  }));
+
+  const rig: Rig = {
+    api: null as unknown as SafelightAPI,
+    accessory: null,
+    develop,
+    steps,
+    holdCommits: () => (holding = true),
+    release: () => {
+      holding = false;
+      held?.();
+      held = null;
+    },
+  };
+
+  const strict = <T extends object>(target: T, path: string): T =>
+    new Proxy(target, {
+      get(t, key, receiver) {
+        if (typeof key === "symbol" || key in t) {
+          const value = Reflect.get(t, key, receiver);
+          const plain =
+            value && typeof value === "object" && !React.isValidElement(value) && key !== "react" && !Array.isArray(value);
+          return plain ? strict(value as object, `${path}.${String(key)}`) : value;
+        }
+        if (key === "then") return undefined;
+        throw new Error(`fake API has no ${path}.${String(key)}`);
+      },
+    });
+
+  rig.api = strict(
+    {
+      react: React,
+      ui: { Button: KitButton, tokens: { textPrimary: "var(--color-text-primary)" } },
+      stores: { useDevelopStore: develop },
+      develop: { switchPanelsOff },
+      registerPanelHeaderAccessory: (c: PanelHeaderAccessoryContribution) => {
+        rig.accessory = c;
+      },
+    },
+    "api",
+  ) as unknown as SafelightAPI;
+  return rig;
+}

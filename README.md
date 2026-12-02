@@ -1,0 +1,51 @@
+# Panel Switches
+
+An on/off switch in the header of every Safelight Develop panel.
+
+## What it does
+
+Click a panel's switch to turn the panel off. Its settings go back to their
+defaults, and the values it had are kept with the photo. Click again to switch
+it back on, and they return exactly as they were.
+
+It works on the panels that change the image:
+
+- the built-in adjustment panels: White Balance, Basic, Tone Curve, Colour
+  Grading, Detail, Lens Correction, Effects, HSL, Masking, Heal
+- Crop & Straighten and Transform
+- any installed extension panel whose extension contributes a GPU stage
+
+Panels with nothing to switch off, such as Histogram, Edit and Presets, get no
+switch. A panel already at its defaults shows a dimmed switch.
+
+## Why it's an edit
+
+Switching a panel off changes the photo's edit, the way moving a slider does:
+
+- it's one step in History, named for the panel ("Colour Grading off"), so
+  Undo brings it back;
+- thumbnails and exports show the photo exactly as Develop does;
+- Copy Settings, as it first opens, carries the switch to other photos.
+
+A panel you change after switching it off counts as on again. Switching it off
+then keeps the new settings instead of the old ones.
+
+To compare quickly without changing anything, use **Panel Toggle**'s
+hold-to-preview eye instead. The two work side by side: the eye comes first in
+the header, then the switch.
+
+## Notes
+
+- White Balance switched off goes back to the photo's as-shot white balance,
+  as the panel's own reset does.
+- If one extension's stages serve several of its panels and none of them says
+  which values are its own, switching one of those panels off switches off all
+  of that extension's effects.
+
+## Requirements
+
+Safelight 3.2.9 or later.
+
+## Licence
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
