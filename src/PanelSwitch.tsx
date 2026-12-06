@@ -40,14 +40,15 @@ function PowerOffIcon() {
   );
 }
 
-export function PanelSwitch({ panelId, title, module, previewable }: PanelHeaderContext) {
+export function PanelSwitch({ panelId, title, module, previewable, hasSwitch }: PanelHeaderContext) {
   const useDevelopStore = api.stores.useDevelopStore;
   const state = useDevelopStore((s) =>
     panelState({ params: s.params, paramBag: s.paramBag }, panelId, api.develop.switchPanelsOff),
   );
   const saving = React.useRef(false);
 
-  if (!previewable || (module && module !== "develop")) return null;
+  // A panel with its own switch has it drawn by core where this one would go.
+  if (!previewable || hasSwitch || (module && module !== "develop")) return null;
 
   const toggle = async (e: React.MouseEvent) => {
     e.stopPropagation();

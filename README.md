@@ -18,6 +18,10 @@ It works on the panels that change the image:
 Panels with nothing to switch off, such as Histogram, Edit and Presets, get no
 switch. A panel already at its defaults shows a dimmed switch.
 
+An effect panel that has its own on/off switch, such as Retinex, keeps just
+that one: Safelight draws it in the same place in the header, so this
+extension leaves the panel alone. Needs Safelight 3.2.10.
+
 ## Why it's an edit
 
 Switching a panel off changes the photo's edit, the way moving a slider does:

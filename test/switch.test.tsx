@@ -21,6 +21,7 @@ const BASIC: PanelHeaderContext = {
   module: "develop",
   extensionId: "safelight.basic",
   previewable: true,
+  hasSwitch: false,
 };
 
 function mount(rig: Rig, context: Partial<PanelHeaderContext> = {}) {
@@ -172,6 +173,12 @@ describe("where the switch shows", () => {
     expect(container.querySelector("button")).not.toBeNull();
   });
 
+  it("not on a panel with its own on/off switch, which core draws in the same place", () => {
+    const rig = makeRig({ exposure: 1 });
+    const { container } = mount(rig, { panelId: "retinex.panel", title: "Retinex", hasSwitch: true });
+    expect(container.innerHTML).toBe("");
+  });
+
   it("is the kit's header icon button, as the preview eye and the Pin are, after the eye", () => {
     const rig = makeRig({ exposure: 1 });
     mount(rig);
@@ -199,11 +206,11 @@ describe("where the switch shows", () => {
 });
 
 describe("the manifest", () => {
-  it("asks for the Safelight that has switchPanelsOff, at the package's version", () => {
+  it("asks for the Safelight that tells it which panels have their own switch, at the package's version", () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
     const read = (file: string) => JSON.parse(readFileSync(join(root, file), "utf8"));
     const manifest = read("safelight.json");
-    expect(manifest.minAppVersion).toBe("3.2.9");
+    expect(manifest.minAppVersion).toBe("3.2.10");
     expect(manifest.version).toBe(read("package.json").version);
     expect(manifest.main).toBe("dist/index.js");
   });
