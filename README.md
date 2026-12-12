@@ -46,9 +46,17 @@ the header, then the switch.
   which values are its own, switching one of those panels off switches off all
   of that extension's effects.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the switch's tooltip follows
+Safelight's language: English, French, German, Simplified Chinese and
+Traditional Chinese. The translations are in `locales/`, keyed by the English
+text. History's step names keep "on" and "off" in English, because they are
+saved with the edit.
+
 ## Requirements
 
-Safelight 3.2.9 or later.
+Safelight 3.2.11 or later.
 
 ## Licence
 

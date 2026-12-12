@@ -64,37 +64,37 @@ function d() {
 function f() {
 	return /* @__PURE__ */ e.createElement("svg", u, /* @__PURE__ */ e.createElement("path", { d: "M18.36 6.64A9 9 0 0 1 20.77 15" }), /* @__PURE__ */ e.createElement("path", { d: "M6.16 6.16a9 9 0 1 0 12.68 12.68" }), /* @__PURE__ */ e.createElement("path", { d: "M12 2v4" }), /* @__PURE__ */ e.createElement("path", { d: "m2 2 20 20" }));
 }
-function p({ panelId: n, title: r, module: i, previewable: a, hasSwitch: o }) {
-	let s = t.stores.useDevelopStore, u = s((e) => c({
+function p({ panelId: n, title: r, registeredTitle: i, module: a, previewable: o, hasSwitch: s }) {
+	let u = t.stores.useDevelopStore, p = u((e) => c({
 		params: e.params,
 		paramBag: e.paramBag
-	}, n, t.develop.switchPanelsOff)), p = e.useRef(!1);
-	if (!a || o || i && i !== "develop") return null;
-	let m = async (e) => {
-		if (e.stopPropagation(), p.current) return;
-		let i = s.getState(), a = l({
-			params: i.params,
-			paramBag: i.paramBag
+	}, n, t.develop.switchPanelsOff)), m = e.useRef(!1), h = t.i18n.useT();
+	if (!o || s || a && a !== "develop") return null;
+	let g = async (e) => {
+		if (e.stopPropagation(), m.current) return;
+		let r = u.getState(), a = l({
+			params: r.params,
+			paramBag: r.paramBag
 		}, n, t.develop.switchPanelsOff);
 		if (a) {
-			p.current = !0;
+			m.current = !0;
 			try {
-				await i.restoreEdit(a.edit, `${r} ${a.on ? "on" : "off"}`);
+				await r.restoreEdit(a.edit, `${i} ${a.on ? "on" : "off"}`);
 			} finally {
-				p.current = !1;
+				m.current = !1;
 			}
 		}
-	}, h = u === "off" ? `“${r}” is off. Click to switch it back on` : u === "on" ? `Switch “${r}” off, keeping its settings` : `“${r}” is at its defaults`;
+	}, _ = h(p === "off" ? "“{title}” is off. Click to switch it back on" : p === "on" ? "Switch “{title}” off, keeping its settings" : "“{title}” is at its defaults", { title: r });
 	return /* @__PURE__ */ e.createElement(t.ui.Button, {
 		size: "icon",
 		variant: "header",
-		title: h,
-		"aria-label": h,
-		"aria-pressed": u !== "off",
-		disabled: u === "neutral",
-		onClick: m,
-		style: { color: u === "off" ? t.ui.tokens.textPrimary : void 0 }
-	}, u === "off" ? /* @__PURE__ */ e.createElement(f, null) : /* @__PURE__ */ e.createElement(d, null));
+		title: _,
+		"aria-label": _,
+		"aria-pressed": p !== "off",
+		disabled: p === "neutral",
+		onClick: g,
+		style: { color: p === "off" ? t.ui.tokens.textPrimary : void 0 }
+	}, p === "off" ? /* @__PURE__ */ e.createElement(f, null) : /* @__PURE__ */ e.createElement(d, null));
 }
 //#endregion
 //#region src/index.tsx

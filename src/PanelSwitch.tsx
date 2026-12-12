@@ -40,12 +40,13 @@ function PowerOffIcon() {
   );
 }
 
-export function PanelSwitch({ panelId, title, module, previewable, hasSwitch }: PanelHeaderContext) {
+export function PanelSwitch({ panelId, title, registeredTitle, module, previewable, hasSwitch }: PanelHeaderContext) {
   const useDevelopStore = api.stores.useDevelopStore;
   const state = useDevelopStore((s) =>
     panelState({ params: s.params, paramBag: s.paramBag }, panelId, api.develop.switchPanelsOff),
   );
   const saving = React.useRef(false);
+  const t = api.i18n.useT();
 
   // A panel with its own switch has it drawn by core where this one would go.
   if (!previewable || hasSwitch || (module && module !== "develop")) return null;
@@ -58,7 +59,9 @@ export function PanelSwitch({ panelId, title, module, previewable, hasSwitch }: 
     if (!next) return;
     saving.current = true;
     try {
-      await s.restoreEdit(next.edit, `${title} ${next.on ? "on" : "off"}`);
+      // Undo's step names are stored with the edit, so they stay English.
+      // Saved with the edit, so it names the panel in English.
+      await s.restoreEdit(next.edit, `${registeredTitle} ${next.on ? "on" : "off"}`);
     } finally {
       saving.current = false;
     }
@@ -66,10 +69,10 @@ export function PanelSwitch({ panelId, title, module, previewable, hasSwitch }: 
 
   const tip =
     state === "off"
-      ? `“${title}” is off. Click to switch it back on`
+      ? t("“{title}” is off. Click to switch it back on", { title })
       : state === "on"
-        ? `Switch “${title}” off, keeping its settings`
-        : `“${title}” is at its defaults`;
+        ? t("Switch “{title}” off, keeping its settings", { title })
+        : t("“{title}” is at its defaults", { title });
 
   return (
     <api.ui.Button

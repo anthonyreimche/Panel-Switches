@@ -18,6 +18,7 @@ afterEach(cleanup);
 const BASIC: PanelHeaderContext = {
   panelId: "core.basic",
   title: "Basic",
+  registeredTitle: "Basic",
   module: "develop",
   extensionId: "safelight.basic",
   previewable: true,
@@ -210,7 +211,7 @@ describe("the manifest", () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
     const read = (file: string) => JSON.parse(readFileSync(join(root, file), "utf8"));
     const manifest = read("safelight.json");
-    expect(manifest.minAppVersion).toBe("3.2.10");
+    expect(manifest.minAppVersion).toBe("3.2.11");
     expect(manifest.version).toBe(read("package.json").version);
     expect(manifest.main).toBe("dist/index.js");
   });

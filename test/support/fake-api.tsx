@@ -33,7 +33,13 @@ export interface Rig {
   /** Hold restoreEdit until the next `release()`. */
   holdCommits(): void;
   release(): void;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
+
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 
 const OWNED_PARAMS: Record<string, readonly ("exposure" | "contrast")[]> = { "core.basic": ["exposure", "contrast"] };
 const OWNED_BAG: Record<string, string> = { "glow.panel": "glow." };
@@ -72,7 +78,16 @@ function KitButton({ variant, size, active, full, ...rest }: ButtonProps) {
   );
 }
 
-export function makeRig(params: Partial<DevelopParams> = {}, paramBag: Record<string, unknown> = {}): Rig {
+export function makeRig(
+  params: Partial<DevelopParams> = {},
+  paramBag: Record<string, unknown> = {},
+  { language = "en", messages = {} as Record<string, string> } = {},
+): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   let held: (() => void) | null = null;
   let holding = false;
   const steps: Step[] = [];
@@ -97,6 +112,7 @@ export function makeRig(params: Partial<DevelopParams> = {}, paramBag: Record<st
       held?.();
       held = null;
     },
+    asked,
   };
 
   const strict = <T extends object>(target: T, path: string): T =>
@@ -119,6 +135,13 @@ export function makeRig(params: Partial<DevelopParams> = {}, paramBag: Record<st
       ui: { Button: KitButton, tokens: { textPrimary: "var(--color-text-primary)" } },
       stores: { useDevelopStore: develop },
       develop: { switchPanelsOff },
+      i18n: {
+        t,
+        useT: () => t,
+        language: () => language,
+        useLanguage: () => language,
+        onChange: () => () => {},
+      },
       registerPanelHeaderAccessory: (c: PanelHeaderAccessoryContribution) => {
         rig.accessory = c;
       },
