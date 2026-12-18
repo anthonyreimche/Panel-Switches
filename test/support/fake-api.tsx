@@ -6,11 +6,11 @@
 import * as React from "react";
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 import type {
-  ButtonProps,
   DevelopParams,
   PanelEdit,
   PanelHeaderAccessoryContribution,
   PanelsSwitchedOff,
+  PanelSwitchButtonProps,
   SafelightAPI,
 } from "../../src/safelight";
 
@@ -65,15 +65,22 @@ function switchPanelsOff(edit: PanelEdit, panelIds: readonly string[]): PanelsSw
   return { edit: changed ? { params, paramBag } : edit, taken };
 }
 
-function KitButton({ variant, size, active, full, ...rest }: ButtonProps) {
+/** Core's power switch as far as this extension sees it: on or off, held with
+ *  a reason, at its defaults or not. Core draws its look and tooltips. */
+function CorePanelSwitchButton({ panelSwitch, title }: PanelSwitchButtonProps) {
+  if (!panelSwitch) return null;
+  const held = panelSwitch.switchDisabled !== undefined;
   return (
     <button
-      data-kit="Button"
-      data-variant={variant}
-      data-size={size}
-      data-active={active ? "" : undefined}
-      data-full={full ? "" : undefined}
-      {...rest}
+      type="button"
+      role="switch"
+      data-core="PanelSwitchButton"
+      data-at-defaults={panelSwitch.atDefaults ? "" : undefined}
+      aria-checked={panelSwitch.enabled && !held}
+      aria-label={title}
+      title={panelSwitch.switchDisabled ?? `${title} is ${panelSwitch.enabled ? "on" : "off"}`}
+      disabled={held}
+      onClick={() => panelSwitch.onEnabledChange(!panelSwitch.enabled)}
     />
   );
 }
@@ -132,7 +139,7 @@ export function makeRig(
   rig.api = strict(
     {
       react: React,
-      ui: { Button: KitButton, tokens: { textPrimary: "var(--color-text-primary)" } },
+      components: { PanelSwitchButton: CorePanelSwitchButton },
       stores: { useDevelopStore: develop },
       develop: { switchPanelsOff },
       i18n: {

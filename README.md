@@ -22,6 +22,12 @@ An effect panel that has its own on/off switch, such as Retinex, keeps just
 that one: Safelight draws it in the same place in the header, so this
 extension leaves the panel alone. Needs Safelight 3.2.10.
 
+From 1.3.0 the switch is Safelight's own power switch, the one those panels
+have, so every panel's switch looks the same and lines up. A panel switched
+off is crossed out, or dimmed beside a bright switch that's on, as
+**Preferences ▸ Interface ▸ Panel switches** says. Its tooltip is Safelight's
+too.
+
 ## Why it's an edit
 
 Switching a panel off changes the photo's edit, the way moving a slider does:
@@ -56,7 +62,7 @@ saved with the edit.
 
 ## Requirements
 
-Safelight 3.2.11 or later.
+Safelight 3.2.12 or later.
 
 ## Licence
 

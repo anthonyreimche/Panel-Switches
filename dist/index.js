@@ -47,66 +47,50 @@ function l(e, t, n) {
 }
 //#endregion
 //#region src/PanelSwitch.tsx
-var u = {
-	width: 13,
-	height: 13,
-	viewBox: "0 0 24 24",
-	fill: "none",
-	stroke: "currentColor",
-	strokeWidth: 2,
-	strokeLinecap: "round",
-	strokeLinejoin: "round",
-	"aria-hidden": !0
-};
-function d() {
-	return /* @__PURE__ */ e.createElement("svg", u, /* @__PURE__ */ e.createElement("path", { d: "M12 2v10" }), /* @__PURE__ */ e.createElement("path", { d: "M18.4 6.6a9 9 0 1 1-12.77.04" }));
-}
-function f() {
-	return /* @__PURE__ */ e.createElement("svg", u, /* @__PURE__ */ e.createElement("path", { d: "M18.36 6.64A9 9 0 0 1 20.77 15" }), /* @__PURE__ */ e.createElement("path", { d: "M6.16 6.16a9 9 0 1 0 12.68 12.68" }), /* @__PURE__ */ e.createElement("path", { d: "M12 2v4" }), /* @__PURE__ */ e.createElement("path", { d: "m2 2 20 20" }));
-}
-function p({ panelId: n, title: r, registeredTitle: i, module: a, previewable: o, hasSwitch: s }) {
-	let u = t.stores.useDevelopStore, p = u((e) => c({
+function u({ panelId: n, title: r, registeredTitle: i, module: a, previewable: o, hasSwitch: s }) {
+	let u = t.stores.useDevelopStore, d = u((e) => c({
 		params: e.params,
 		paramBag: e.paramBag
-	}, n, t.develop.switchPanelsOff)), m = e.useRef(!1), h = t.i18n.useT();
+	}, n, t.develop.switchPanelsOff)), f = e.useRef(!1), p = t.i18n.useT();
 	if (!o || s || a && a !== "develop") return null;
-	let g = async (e) => {
-		if (e.stopPropagation(), m.current) return;
-		let r = u.getState(), a = l({
-			params: r.params,
-			paramBag: r.paramBag
+	let m = async () => {
+		if (f.current) return;
+		let e = u.getState(), r = l({
+			params: e.params,
+			paramBag: e.paramBag
 		}, n, t.develop.switchPanelsOff);
-		if (a) {
-			m.current = !0;
+		if (r) {
+			f.current = !0;
 			try {
-				await r.restoreEdit(a.edit, `${i} ${a.on ? "on" : "off"}`);
+				await e.restoreEdit(r.edit, `${i} ${r.on ? "on" : "off"}`);
 			} finally {
-				m.current = !1;
+				f.current = !1;
 			}
 		}
-	}, _ = h(p === "off" ? "“{title}” is off. Click to switch it back on" : p === "on" ? "Switch “{title}” off, keeping its settings" : "“{title}” is at its defaults", { title: r });
-	return /* @__PURE__ */ e.createElement(t.ui.Button, {
-		size: "icon",
-		variant: "header",
-		title: _,
-		"aria-label": _,
-		"aria-pressed": p !== "off",
-		disabled: p === "neutral",
-		onClick: g,
-		style: { color: p === "off" ? t.ui.tokens.textPrimary : void 0 }
-	}, p === "off" ? /* @__PURE__ */ e.createElement(f, null) : /* @__PURE__ */ e.createElement(d, null));
+	}, { PanelSwitchButton: h } = t.components;
+	return /* @__PURE__ */ e.createElement(h, {
+		title: r,
+		panelSwitch: {
+			enabled: d === "on",
+			onEnabledChange: () => void m(),
+			...d === "neutral" && {
+				atDefaults: !0,
+				switchDisabled: p("“{title}” is at its defaults", { title: r })
+			}
+		}
+	});
 }
 //#endregion
 //#region src/index.tsx
-function m(e) {
+function d(e) {
 	n(e), e.registerPanelHeaderAccessory({
 		id: `${r}.switch`,
-		component: p,
+		component: u,
 		order: 1
 	});
 }
-function h() {}
+function f() {}
 //#endregion
-export { m as activate, h as deactivate };
+export { d as activate, f as deactivate };
 
 //# sourceMappingURL=index.js.map

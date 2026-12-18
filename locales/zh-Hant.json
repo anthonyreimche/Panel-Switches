@@ -1,6 +1,4 @@
 {
   "Panel Switches": "面板開關",
-  "“{title}” is off. Click to switch it back on": "「{title}」已關閉。按一下可重新開啟",
-  "Switch “{title}” off, keeping its settings": "關閉「{title}」，保留其設定",
   "“{title}” is at its defaults": "「{title}」為預設值"
 }

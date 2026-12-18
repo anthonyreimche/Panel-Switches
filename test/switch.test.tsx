@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { activate } from "../src/index";
 import { savedKey } from "../src/switch";
 import type { PanelHeaderContext } from "../src/safelight";
@@ -23,6 +23,7 @@ const BASIC: PanelHeaderContext = {
   extensionId: "safelight.basic",
   previewable: true,
   hasSwitch: false,
+  offTransform: null,
 };
 
 function mount(rig: Rig, context: Partial<PanelHeaderContext> = {}) {
@@ -31,7 +32,7 @@ function mount(rig: Rig, context: Partial<PanelHeaderContext> = {}) {
   return render(<Switch {...BASIC} {...context} />);
 }
 
-const theSwitch = () => screen.getByRole("button");
+const theSwitch = () => screen.getByRole("switch");
 
 async function click(element: Element = theSwitch()) {
   await act(async () => {
@@ -65,10 +66,11 @@ describe("switching a panel off", () => {
   it("shows the panel as off", async () => {
     const rig = makeRig({ exposure: 1 });
     mount(rig);
-    expect(theSwitch().getAttribute("aria-pressed")).toBe("true");
+    expect(theSwitch().getAttribute("aria-checked")).toBe("true");
     await click();
-    expect(theSwitch().getAttribute("aria-pressed")).toBe("false");
-    expect(theSwitch().title).toBe("“Basic” is off. Click to switch it back on");
+    expect(theSwitch().getAttribute("aria-checked")).toBe("false");
+    expect(theSwitch().hasAttribute("data-at-defaults")).toBe(false);
+    expect(theSwitch().hasAttribute("disabled")).toBe(false);
   });
 });
 
@@ -83,7 +85,7 @@ describe("switching a panel back on", () => {
     expect(params.exposure).toBe(1);
     expect(params.contrast).toBe(30);
     expect(paramBag).toEqual({ "other.x": 2 });
-    expect(theSwitch().getAttribute("aria-pressed")).toBe("true");
+    expect(theSwitch().getAttribute("aria-checked")).toBe("true");
   });
 
   it("puts its extension values back", async () => {
@@ -99,13 +101,13 @@ describe("the switch follows the edit", () => {
   it("shows a panel off again when the photo's edit has it off, as after an undo or a paste", () => {
     const rig = makeRig({}, { [savedKey("core.basic")]: { params: { exposure: 1 }, paramBag: {} } });
     mount(rig);
-    expect(theSwitch().getAttribute("aria-pressed")).toBe("false");
+    expect(theSwitch().getAttribute("aria-checked")).toBe("false");
   });
 
   it("shows a panel changed since it was switched off as on, and switching it off keeps the new settings", async () => {
     const rig = makeRig({ exposure: 2 }, { [savedKey("core.basic")]: { params: { exposure: 1 }, paramBag: {} } });
     mount(rig);
-    expect(theSwitch().getAttribute("aria-pressed")).toBe("true");
+    expect(theSwitch().getAttribute("aria-checked")).toBe("true");
     await click();
     expect(rig.steps[0].label).toBe("Basic off");
     expect(rig.develop.getState().paramBag[savedKey("core.basic")]).toEqual({ params: { exposure: 2 }, paramBag: {} });
@@ -126,10 +128,11 @@ describe("the switch follows the edit", () => {
 });
 
 describe("a panel at its defaults", () => {
-  it("has nothing to switch off: the switch is dimmed and a click makes no step", async () => {
+  it("has nothing to switch off: core draws it untouched and held, and a click makes no step", async () => {
     const rig = makeRig();
     mount(rig);
     expect((theSwitch() as HTMLButtonElement).disabled).toBe(true);
+    expect(theSwitch().hasAttribute("data-at-defaults")).toBe(true);
     expect(theSwitch().title).toBe("“Basic” is at its defaults");
     await click();
     expect(rig.steps).toEqual([]);
@@ -137,20 +140,6 @@ describe("a panel at its defaults", () => {
 });
 
 describe("the click", () => {
-  it("stays in the switch, so the header never folds or drags", async () => {
-    const rig = makeRig({ exposure: 1 });
-    activate(rig.api);
-    const Switch = rig.accessory!.component;
-    const header = vi.fn();
-    render(
-      <div onClick={header}>
-        <Switch {...BASIC} />
-      </div>,
-    );
-    await click();
-    expect(header).not.toHaveBeenCalled();
-  });
-
   it("does nothing a second time while the first is still being saved", async () => {
     const rig = makeRig({ exposure: 1 });
     mount(rig);
@@ -180,38 +169,21 @@ describe("where the switch shows", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("is the kit's header icon button, as the preview eye and the Pin are, after the eye", () => {
+  it("is core's power switch, as a panel's own is, so every panel's looks and lines up the same, after the eye", () => {
     const rig = makeRig({ exposure: 1 });
     mount(rig);
-    expect(theSwitch().dataset.kit).toBe("Button");
-    expect(theSwitch().dataset.variant).toBe("header");
-    expect(theSwitch().dataset.size).toBe("icon");
-    expect(theSwitch().dataset.active).toBeUndefined();
+    expect(theSwitch().dataset.core).toBe("PanelSwitchButton");
+    expect(theSwitch().getAttribute("aria-label")).toBe("Basic");
     expect(rig.accessory!.order).toBe(1);
-  });
-
-  it("draws an off panel's switch in primary text rather than the accent", async () => {
-    const rig = makeRig({ exposure: 1 });
-    mount(rig);
-    expect(theSwitch().style.color).toBe("");
-    await click();
-    expect(theSwitch().style.color).toBe("var(--color-text-primary)");
-  });
-
-  it("names the panel in its tooltip and to screen readers", () => {
-    const rig = makeRig({ exposure: 1 });
-    mount(rig);
-    expect(theSwitch().title).toBe("Switch “Basic” off, keeping its settings");
-    expect(theSwitch().getAttribute("aria-label")).toBe(theSwitch().title);
   });
 });
 
 describe("the manifest", () => {
-  it("asks for the Safelight that tells it which panels have their own switch, at the package's version", () => {
+  it("asks for the Safelight whose power switch draws a panel at its defaults, at the package's version", () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
     const read = (file: string) => JSON.parse(readFileSync(join(root, file), "utf8"));
     const manifest = read("safelight.json");
-    expect(manifest.minAppVersion).toBe("3.2.11");
+    expect(manifest.minAppVersion).toBe("3.2.12");
     expect(manifest.version).toBe(read("package.json").version);
     expect(manifest.main).toBe("dist/index.js");
   });

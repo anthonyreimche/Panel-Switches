@@ -29,6 +29,7 @@ const BASIC: PanelHeaderContext = {
   extensionId: "safelight.basic",
   previewable: true,
   hasSwitch: false,
+  offTransform: null,
 };
 
 afterEach(cleanup);
@@ -59,12 +60,12 @@ describe("Panel Switches in other languages", () => {
   it("declares the languages it ships, and needs the Safelight that reads them", () => {
     const files = readdirSync(LOCALES).map((f) => f.replace(/\.json$/, "")).sort();
     expect([...manifest.languages.available].sort()).toEqual(files);
-    expect(manifest.minAppVersion).toBe("3.2.11");
+    expect(manifest.minAppVersion).toBe("3.2.12");
   });
 
   it("translates every key it shows, in every language, with the same placeholders", () => {
     const keys = [...shownKeys()].sort();
-    expect(keys).toHaveLength(4);
+    expect(keys).toHaveLength(2);
     for (const code of manifest.languages.available) {
       const table = locale(code);
       expect(keys.filter((k) => !(k in table)), `${code} is missing`).toEqual([]);
@@ -73,17 +74,17 @@ describe("Panel Switches in other languages", () => {
     }
   });
 
-  it("names the switch in the language in use", async () => {
-    const rig = makeRig({ exposure: 1 }, {}, { language: "fr", messages: locale("fr") });
+  it("says a panel is at its defaults in the language in use, and saves its steps in English", async () => {
+    const rig = makeRig({}, {}, { language: "fr", messages: locale("fr") });
     mount(rig, "Réglages de base");
-    const button = screen.getByRole("button");
-    expect(button.title).toBe("Désactiver « Réglages de base » en conservant ses réglages");
-    expect(button.getAttribute("aria-label")).toBe(button.title);
+    expect(screen.getByRole("switch").title).toBe("« Réglages de base » est à ses valeurs par défaut");
+    cleanup();
+    const edited = makeRig({ exposure: 1 }, {}, { language: "fr", messages: locale("fr") });
+    mount(edited, "Réglages de base");
     await act(async () => {
-      fireEvent.click(button);
+      fireEvent.click(screen.getByRole("switch"));
     });
-    expect(screen.getByRole("button").title).toBe("« Réglages de base » est désactivé. Cliquez pour le réactiver");
     // The step is saved with the edit, so it keeps the English name.
-    expect(rig.steps.map((step) => step.label)).toEqual(["Basic off"]);
+    expect(edited.steps.map((step) => step.label)).toEqual(["Basic off"]);
   });
 });
