@@ -3,43 +3,63 @@ var e, t;
 function n(n) {
 	t = n, e = n.react;
 }
-//#endregion
-//#region src/switch.ts
-var r = "panel-switches", i = (e) => `${r}.off.${e}`, a = (e) => typeof e == "object" && !!e && !Array.isArray(e), o = (e) => Object.keys(e.params).length === 0 && Object.keys(e.paramBag).length === 0;
-function s(e, t) {
-	let n = e.paramBag[i(t)];
-	return !a(n) || !a(n.params) || !a(n.paramBag) ? null : {
+var r = {
+	title: "Panel Switches",
+	order: 50,
+	keywords: [
+		"panel",
+		"switch",
+		"power",
+		"on",
+		"off",
+		"expand",
+		"collapse",
+		"open",
+		"close",
+		"fold"
+	],
+	fields: [{
+		key: "expandWithSwitch",
+		label: "Expand and collapse panels with their switch",
+		hint: "Switching a panel on expands it, and switching it off collapses it to its header. Undo and Redo leave your panels as they are. A panel with a switch of its own, such as Retinex, follows Switched-off effects under Interface instead.",
+		type: "boolean",
+		default: !1
+	}]
+}, i = "panel-switches", a = (e) => `${i}.off.${e}`, o = (e) => typeof e == "object" && !!e && !Array.isArray(e), s = (e) => Object.keys(e.params).length === 0 && Object.keys(e.paramBag).length === 0;
+function c(e, t) {
+	let n = e.paramBag[a(t)];
+	return !o(n) || !o(n.params) || !o(n.paramBag) ? null : {
 		params: n.params,
 		paramBag: n.paramBag
 	};
 }
-function c(e, t, n) {
-	return o(n(e, [t]).taken) ? s(e, t) ? "off" : "neutral" : "on";
-}
 function l(e, t, n) {
-	let r = i(t), a = n(e, [t]);
-	if (!o(a.taken)) return {
+	return s(n(e, [t]).taken) ? c(e, t) ? "off" : "neutral" : "on";
+}
+function u(e, t, n) {
+	let r = a(t), i = n(e, [t]);
+	if (!s(i.taken)) return {
 		on: !1,
 		edit: {
-			params: a.edit.params,
+			params: i.edit.params,
 			paramBag: {
-				...a.edit.paramBag,
-				[r]: a.taken
+				...i.edit.paramBag,
+				[r]: i.taken
 			}
 		}
 	};
-	let c = s(e, t);
-	if (!c) return null;
+	let o = c(e, t);
+	if (!o) return null;
 	let l = {
 		...e.paramBag,
-		...c.paramBag
+		...o.paramBag
 	};
 	return delete l[r], {
 		on: !0,
 		edit: {
 			params: {
 				...e.params,
-				...c.params
+				...o.params
 			},
 			paramBag: l
 		}
@@ -47,22 +67,23 @@ function l(e, t, n) {
 }
 //#endregion
 //#region src/PanelSwitch.tsx
-function u({ panelId: n, title: r, registeredTitle: i, module: a, previewable: o, hasSwitch: s }) {
-	let u = t.stores.useDevelopStore, d = u((e) => c({
+function d({ panelId: n, title: r, registeredTitle: i, module: a, previewable: o, hasSwitch: s }) {
+	let c = t.stores.useDevelopStore, d = c((e) => l({
 		params: e.params,
 		paramBag: e.paramBag
 	}, n, t.develop.switchPanelsOff)), f = e.useRef(!1), p = t.i18n.useT();
 	if (!o || s || a && a !== "develop") return null;
 	let m = async () => {
 		if (f.current) return;
-		let e = u.getState(), r = l({
+		let e = c.getState(), r = u({
 			params: e.params,
 			paramBag: e.paramBag
 		}, n, t.develop.switchPanelsOff);
 		if (r) {
 			f.current = !0;
 			try {
-				await e.restoreEdit(r.edit, `${i} ${r.on ? "on" : "off"}`);
+				let a = e.restoreEdit(r.edit, `${i} ${r.on ? "on" : "off"}`);
+				c.getState().paramBag !== e.paramBag && t.settings.get("expandWithSwitch", !1) && t.dock.setPanelCollapsed(n, !r.on), await a;
 			} finally {
 				f.current = !1;
 			}
@@ -82,15 +103,15 @@ function u({ panelId: n, title: r, registeredTitle: i, module: a, previewable: o
 }
 //#endregion
 //#region src/index.tsx
-function d(e) {
+function f(e) {
 	n(e), e.registerPanelHeaderAccessory({
-		id: `${r}.switch`,
-		component: u,
+		id: `${i}.switch`,
+		component: d,
 		order: 1
-	});
+	}), e.registerSettings(r);
 }
-function f() {}
+function p() {}
 //#endregion
-export { d as activate, f as deactivate };
+export { f as activate, p as deactivate };
 
 //# sourceMappingURL=index.js.map

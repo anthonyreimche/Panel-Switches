@@ -6,6 +6,7 @@
 import { PanelSwitch } from "./PanelSwitch";
 import { initRuntime } from "./rt";
 import type { SafelightAPI } from "./safelight";
+import { PANEL_SWITCHES_SETTINGS } from "./settings";
 import { EXTENSION_ID } from "./switch";
 
 export function activate(host: SafelightAPI): void {
@@ -17,6 +18,7 @@ export function activate(host: SafelightAPI): void {
     // "peek, then switch".
     order: 1,
   });
+  host.registerSettings(PANEL_SWITCHES_SETTINGS);
 }
 
 export function deactivate(): void {}

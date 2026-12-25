@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { activate } from "../src/index";
+import { EXPAND_WITH_SWITCH, PANEL_SWITCHES_SETTINGS } from "../src/settings";
 import { savedKey } from "../src/switch";
 import type { PanelHeaderContext } from "../src/safelight";
 import { makeRig, type Rig } from "./support/fake-api";
@@ -151,6 +152,61 @@ describe("the click", () => {
   });
 });
 
+describe("expanding and collapsing the panel with its switch", () => {
+  const follow = (rig: Rig) => (rig.settings[EXPAND_WITH_SWITCH] = true);
+
+  it("is a preference, off until it's turned on", async () => {
+    const rig = makeRig({ exposure: 1 });
+    mount(rig);
+    expect(rig.settingsSections).toEqual([PANEL_SWITCHES_SETTINGS]);
+    expect(PANEL_SWITCHES_SETTINGS.fields.map((f) => [f.key, f.default])).toEqual([[EXPAND_WITH_SWITCH, false]]);
+    await click();
+    await click();
+    expect(rig.moves).toEqual([]);
+  });
+
+  it("collapses the panel as it's switched off and expands it as it's switched on, adding no step of its own", async () => {
+    const rig = makeRig({ exposure: 1 });
+    follow(rig);
+    mount(rig);
+    await click();
+    expect(rig.moves).toEqual([{ panelId: "core.basic", collapsed: true }]);
+    await click();
+    expect(rig.moves.slice(1)).toEqual([{ panelId: "core.basic", collapsed: false }]);
+    expect(rig.steps.map((s) => s.label)).toEqual(["Basic off", "Basic on"]);
+  });
+
+  it("doesn't wait for the edit to be saved", async () => {
+    const rig = makeRig({ exposure: 1 });
+    follow(rig);
+    mount(rig);
+    rig.holdCommits();
+    fireEvent.click(theSwitch());
+    expect(rig.moves).toHaveLength(1);
+    await act(async () => rig.release());
+  });
+
+  it("leaves the panel as it is when the edit changes elsewhere, as with Undo or a paste", async () => {
+    const rig = makeRig({ exposure: 1 });
+    follow(rig);
+    mount(rig);
+    const { params, paramBag } = rig.develop.getState();
+    await click();
+    act(() => rig.develop.setState({ params, paramBag }));
+    expect(theSwitch().getAttribute("aria-checked")).toBe("true");
+    expect(rig.moves).toHaveLength(1);
+  });
+
+  it("leaves the panel as it is when the photo's edit can't be changed", async () => {
+    const rig = makeRig({ exposure: 1 });
+    follow(rig);
+    rig.refuseEdits();
+    mount(rig);
+    await click();
+    expect(rig.moves).toEqual([]);
+  });
+});
+
 describe("where the switch shows", () => {
   it("only on Develop panels with an effect to switch off", () => {
     const rig = makeRig({ exposure: 1 });
@@ -179,11 +235,11 @@ describe("where the switch shows", () => {
 });
 
 describe("the manifest", () => {
-  it("asks for the Safelight whose power switch draws a panel at its defaults, at the package's version", () => {
+  it("asks for the Safelight that lets it collapse a panel, at the package's version", () => {
     const root = join(dirname(fileURLToPath(import.meta.url)), "..");
     const read = (file: string) => JSON.parse(readFileSync(join(root, file), "utf8"));
     const manifest = read("safelight.json");
-    expect(manifest.minAppVersion).toBe("3.2.12");
+    expect(manifest.minAppVersion).toBe("3.3.0");
     expect(manifest.version).toBe(read("package.json").version);
     expect(manifest.main).toBe("dist/index.js");
   });

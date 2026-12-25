@@ -12,6 +12,7 @@ import type {
   PanelsSwitchedOff,
   PanelSwitchButtonProps,
   SafelightAPI,
+  SettingsContribution,
 } from "../../src/safelight";
 
 export interface Step {
@@ -35,6 +36,13 @@ export interface Rig {
   release(): void;
   /** Every key the extension asked api.i18n for, in any language. */
   asked: Set<string>;
+  settingsSections: SettingsContribution[];
+  /** The extension's stored settings. */
+  settings: Record<string, unknown>;
+  /** Each call to api.dock.setPanelCollapsed. */
+  moves: { panelId: string; collapsed: boolean }[];
+  /** Refuse edits, as Develop does for a photo whose saved edits won't open. */
+  refuseEdits(): void;
 }
 
 /** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
@@ -97,14 +105,16 @@ export function makeRig(
   };
   let held: (() => void) | null = null;
   let holding = false;
+  let refusing = false;
   const steps: Step[] = [];
   const develop = create<FakeDevelop>((set) => ({
     params: { exposure: 0, contrast: 0, ...params } as DevelopParams,
     paramBag,
     restoreEdit: async (edit, label) => {
+      if (refusing) return;
+      set({ params: edit.params, paramBag: edit.paramBag });
       if (holding) await new Promise<void>((resolve) => (held = resolve));
       steps.push({ label, edit });
-      set({ params: edit.params, paramBag: edit.paramBag });
     },
   }));
 
@@ -120,6 +130,10 @@ export function makeRig(
       held = null;
     },
     asked,
+    settingsSections: [],
+    settings: {},
+    moves: [],
+    refuseEdits: () => (refusing = true),
   };
 
   const strict = <T extends object>(target: T, path: string): T =>
@@ -149,6 +163,9 @@ export function makeRig(
         useLanguage: () => language,
         onChange: () => () => {},
       },
+      settings: { get: <T,>(key: string, fallback: T) => (key in rig.settings ? (rig.settings[key] as T) : fallback) },
+      dock: { setPanelCollapsed: (panelId: string, collapsed: boolean) => void rig.moves.push({ panelId, collapsed }) },
+      registerSettings: (c: SettingsContribution) => void rig.settingsSections.push(c),
       registerPanelHeaderAccessory: (c: PanelHeaderAccessoryContribution) => {
         rig.accessory = c;
       },

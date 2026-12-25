@@ -1,4 +1,6 @@
 {
   "Panel Switches": "Bedienfeldschalter",
-  "“{title}” is at its defaults": "„{title}“ ist auf den Standardwerten"
+  "“{title}” is at its defaults": "„{title}“ ist auf den Standardwerten",
+  "Expand and collapse panels with their switch": "Bedienfelder mit ihrem Schalter aus- und einklappen",
+  "Switching a panel on expands it, and switching it off collapses it to its header. Undo and Redo leave your panels as they are. A panel with a switch of its own, such as Retinex, follows Switched-off effects under Interface instead.": "Das Einschalten eines Bedienfelds klappt es aus, das Ausschalten klappt es bis auf seine Kopfzeile ein. Rückgängig und Wiederholen lassen Ihre Bedienfelder, wie sie sind. Ein Bedienfeld mit eigenem Schalter, etwa Retinex, richtet sich stattdessen nach „Ausgeschaltete Effekte“ unter „Oberfläche“."
 }

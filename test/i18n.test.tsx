@@ -40,7 +40,8 @@ function mount(rig: Rig, title = "Basic") {
   return render(<Switch {...BASIC} title={title} />);
 }
 
-/** Every key the switch shows: on, off and at its defaults. */
+/** Every key the extension shows: its preference, and the switch on, off and at
+ *  its defaults. */
 function shownKeys(): Set<string> {
   const keys = new Set<string>([manifest.name]);
   const states: Rig[] = [
@@ -52,6 +53,13 @@ function shownKeys(): Set<string> {
     mount(rig);
     cleanup();
     for (const k of rig.asked) keys.add(k);
+    for (const section of rig.settingsSections) {
+      if (section.title) keys.add(section.title);
+      for (const f of section.fields) {
+        keys.add(f.label);
+        if (f.hint) keys.add(f.hint);
+      }
+    }
   }
   return keys;
 }
@@ -60,12 +68,12 @@ describe("Panel Switches in other languages", () => {
   it("declares the languages it ships, and needs the Safelight that reads them", () => {
     const files = readdirSync(LOCALES).map((f) => f.replace(/\.json$/, "")).sort();
     expect([...manifest.languages.available].sort()).toEqual(files);
-    expect(manifest.minAppVersion).toBe("3.2.12");
+    expect(manifest.minAppVersion).toBe("3.3.0");
   });
 
   it("translates every key it shows, in every language, with the same placeholders", () => {
     const keys = [...shownKeys()].sort();
-    expect(keys).toHaveLength(2);
+    expect(keys).toHaveLength(4);
     for (const code of manifest.languages.available) {
       const table = locale(code);
       expect(keys.filter((k) => !(k in table)), `${code} is missing`).toEqual([]);

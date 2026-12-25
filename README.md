@@ -44,6 +44,20 @@ To compare quickly without changing anything, use **Panel Toggle**'s
 hold-to-preview eye instead. The two work side by side: the eye comes first in
 the header, then the switch.
 
+## Expanding and collapsing with the switch
+
+From 1.4.0, **Preferences ▸ Panel Switches ▸ Expand and collapse panels with
+their switch** makes the switch move the panel too: switching it on expands the
+panel, and switching it off collapses it to its header. It's off by default.
+
+- Undo, Redo and pasted settings turn the switch but leave your panels as they
+  are.
+- With **Expand one panel at a time** on in **Preferences ▸ Interface**, a panel
+  switched on collapses the others in its column, as a click on its header does.
+- An effect panel with its own switch, such as Retinex, follows **Preferences ▸
+  Interface ▸ Switched-off effects**: **Hide controls** leaves only its header
+  while it's off.
+
 ## Notes
 
 - White Balance switched off goes back to the photo's as-shot white balance,
@@ -54,15 +68,15 @@ the header, then the switch.
 
 ## Languages
 
-From 1.2.0, on Safelight 3.2.11 or newer, the switch's tooltip follows
-Safelight's language: English, French, German, Simplified Chinese and
-Traditional Chinese. The translations are in `locales/`, keyed by the English
+From 1.2.0, on Safelight 3.2.11 or newer, the switch's tooltip and the
+preference follow Safelight's language: English, French, German, Simplified
+Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English
 text. History's step names keep "on" and "off" in English, because they are
 saved with the edit.
 
 ## Requirements
 
-Safelight 3.2.12 or later.
+Safelight 3.3.0 or later.
 
 ## Licence
 

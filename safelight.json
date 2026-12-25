@@ -1,7 +1,7 @@
 {
   "id": "panel-switches",
   "name": "Panel Switches",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Adds an on/off switch to every Develop panel's header. Switching a panel off keeps its settings with the photo and puts the panel at its defaults, as one undoable step; switching it on puts them back. The switch is part of the edit, so thumbnails and exports always show what you see.",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
@@ -9,7 +9,7 @@
   "categories": ["Develop"],
   "keywords": ["panel", "switch", "on", "off", "toggle", "disable", "enable", "bypass", "power"],
   "repository": "anthonyreimche/Panel-Switches",
-  "minAppVersion": "3.2.12",
+  "minAppVersion": "3.3.0",
   "languages": {
     "available": ["fr", "de", "zh-Hans", "zh-Hant"]
   }

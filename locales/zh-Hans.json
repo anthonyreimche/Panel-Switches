@@ -1,4 +1,6 @@
 {
   "Panel Switches": "面板开关",
-  "“{title}” is at its defaults": "“{title}”为默认值"
+  "“{title}” is at its defaults": "“{title}”为默认值",
+  "Expand and collapse panels with their switch": "用面板的开关展开和折叠面板",
+  "Switching a panel on expands it, and switching it off collapses it to its header. Undo and Redo leave your panels as they are. A panel with a switch of its own, such as Retinex, follows Switched-off effects under Interface instead.": "打开面板的开关会展开该面板，关闭则将其折叠到只剩标题栏。撤销和重做不会改变面板的展开状态。自带开关的面板（如 Retinex）则遵循“界面”下的“已关闭的效果”设置。"
 }

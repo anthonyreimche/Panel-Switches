@@ -7,6 +7,7 @@
 
 import { api, React } from "./rt";
 import type { PanelHeaderContext } from "./safelight";
+import { EXPAND_WITH_SWITCH } from "./settings";
 import { panelState, toggledEdit } from "./switch";
 
 export function PanelSwitch({ panelId, title, registeredTitle, module, previewable, hasSwitch }: PanelHeaderContext) {
@@ -28,7 +29,11 @@ export function PanelSwitch({ panelId, title, registeredTitle, module, previewab
     saving.current = true;
     try {
       // Saved with the edit, so it names the panel in English.
-      await s.restoreEdit(next.edit, `${registeredTitle} ${next.on ? "on" : "off"}`);
+      const saved = s.restoreEdit(next.edit, `${registeredTitle} ${next.on ? "on" : "off"}`);
+      // Develop refuses edits to a photo whose saved ones it can't open.
+      const switched = useDevelopStore.getState().paramBag !== s.paramBag;
+      if (switched && api.settings.get(EXPAND_WITH_SWITCH, false)) api.dock.setPanelCollapsed(panelId, !next.on);
+      await saved;
     } finally {
       saving.current = false;
     }

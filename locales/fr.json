@@ -1,4 +1,6 @@
 {
   "Panel Switches": "Interrupteurs de panneau",
-  "“{title}” is at its defaults": "« {title} » est à ses valeurs par défaut"
+  "“{title}” is at its defaults": "« {title} » est à ses valeurs par défaut",
+  "Expand and collapse panels with their switch": "Développer et réduire les panneaux avec leur interrupteur",
+  "Switching a panel on expands it, and switching it off collapses it to its header. Undo and Redo leave your panels as they are. A panel with a switch of its own, such as Retinex, follows Switched-off effects under Interface instead.": "Activer un panneau le développe, et le désactiver le réduit à son en-tête. Annuler et Rétablir laissent vos panneaux comme ils sont. Un panneau qui a son propre interrupteur, comme Retinex, suit plutôt Effets désactivés, sous Interface."
 }
